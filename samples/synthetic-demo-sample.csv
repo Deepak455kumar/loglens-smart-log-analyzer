@@ -1,0 +1,15 @@
+timestamp,level,service,message
+2026-12-09T10:24:31.412Z,ERROR,auth-service,"Authentication failed for synthetic account 'demo.user@example.test' (invalid token)"
+2026-12-09T10:24:29.887Z,WARN,api-gateway,"High response latency detected: 2,186 ms for GET /api/v1/users"
+2026-12-09T10:24:28.331Z,INFO,user-service,Synthetic user session created: sessionId=sess_demo_8f4c2d1a
+2026-12-09T10:24:25.770Z,CRITICAL,db-cluster,Primary replica connection pool exhausted on synthetic shard-01
+2026-12-09T10:24:22.109Z,INFO,payment-service,"Sandbox payment settled: orderId=ord_syn_34721, amount=1299.00 INR"
+2026-12-09T10:24:20.556Z,WARN,cache-service,Cache miss ratio elevated: 42% (threshold: 30%)
+2026-12-09T10:24:18.997Z,DEBUG,cache-service,Key lookup hit: ns=session:demo:8f4c2d1a ttl=1800s
+2026-12-09T10:24:16.441Z,ERROR,order-service,HTTP 500: Internal Server Error at /api/v1/orders/ord_syn_34721
+2026-12-09T10:24:14.103Z,INFO,scheduler,Daily sandbox cleanup job completed in 1.24 s
+2026-12-09T10:24:11.908Z,WARN,api-gateway,Rate limit approaching for documentation IP 192.0.2.34 (85% of window)
+2026-12-09T10:24:09.120Z,ERROR,order-service,HTTP 500: Internal Server Error at /api/v1/orders/ord_syn_34721
+2026-12-09T10:24:05.004Z,INFO,notification-worker,"Multiline synthetic notification summary:
+- Digest queued: 12 items
+- Sandbox relay: ok"

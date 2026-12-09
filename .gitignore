@@ -1,0 +1,54 @@
+# Dependencies
+node_modules/
+
+# Production build & bundles
+dist/
+dist-ssr/
+
+# Test & coverage outputs
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials.*
+secrets.*
+
+# Private datasets & raw server logs
+private-data/
+*.private.csv
+*.raw.log
+*.access.log
+*.error.log
+
+# Temporary logs & runtime artifacts
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+tmp/
+temp/
+
+# Caches & editor/OS files
+.vite/
+.cache/
+.parcel-cache/
+.eslintcache
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
