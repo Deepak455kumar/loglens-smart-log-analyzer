@@ -1,4 +1,5 @@
 import { SEVERITY_ORDER } from './constants.js';
+import { detectRepeatedAuthFailures } from './incidentDetection.js';
 
 /**
  * Calculates exact dataset metrics and severity distribution percentages.
@@ -114,7 +115,7 @@ export function filterAndSortLogs(
  * Derives simple, evidence-backed diagnostic signals strictly from loaded records.
  * Does NOT fabricate security incidents or brute-force claims.
  */
-export function deriveLatestSignals(records = []) {
+export function deriveLatestSignals(records = [], options = {}) {
   if (!Array.isArray(records) || records.length === 0) {
     return [];
   }
@@ -170,6 +171,25 @@ export function deriveLatestSignals(records = []) {
       detail: `Most recent in ${latestErr.service} (${latestErr.timestamp})`,
       filterLevel: 'ERROR',
       targetRecordId: latestErr.id,
+    });
+  }
+
+  // Signal 2 (when triggered): Rule-based repeated authentication failure candidate
+  const authCandidates = Array.isArray(options.authFailureCandidates)
+    ? options.authFailureCandidates
+    : detectRepeatedAuthFailures(records);
+
+  if (authCandidates.length > 0) {
+    const latestCandidate = authCandidates[authCandidates.length - 1];
+    const extraCount = authCandidates.length - 1;
+    const extraNote = extraCount > 0 ? ` (+${extraCount} earlier candidate${extraCount === 1 ? '' : 's'})` : '';
+    signals.push({
+      id: 'sig-auth-failure-candidate',
+      severity: 'WARN',
+      badge: 'Candidate',
+      title: `Repeated Auth Failures: ${latestCandidate.service}`,
+      detail: `${latestCandidate.eventCount} failed attempts within ${latestCandidate.windowMinutes}m window${extraNote}. Investigation recommended.`,
+      searchTerm: latestCandidate.service,
     });
   }
 

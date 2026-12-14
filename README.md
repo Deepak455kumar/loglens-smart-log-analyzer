@@ -1,6 +1,8 @@
 # LogLens — Smart Log Analyzer
 
-**Release:** `LogLens v0.1.0 — Functional MVP`
+**Baseline Release:** `LogLens v0.1.0 — Functional MVP`
+
+**Active Increment:** `LogLens v0.2 — Phase 1: Detection Foundation` *(v0.2 in progress)*
 
 LogLens is a privacy-first, browser-based CSV log explorer and operational diagnostics dashboard. Designed around a dark cybersecurity command-center interface, LogLens lets developers, SREs, and security engineers load structured CSV log files locally in their browser to inspect severity distributions, isolate errors, search messages, and review full event details—without uploading a single byte to any external server.
 
@@ -124,19 +126,75 @@ timestamp,level,service,message
 
 ---
 
-## Known Limitations (v0.1.0)
+## Repeated Authentication Failure Detection (`LogLens v0.2 — Phase 1: Detection Foundation`)
+
+Phase 1 of `v0.2` introduces a deterministic, rule-based detection engine in `src/utils/incidentDetection.js` (`detectRepeatedAuthFailures`) without altering the `v0.1.0` command-center layout or browser-only privacy architecture.
+
+### Supported Message Patterns
+The detector inspects `ERROR` and `CRITICAL` events using conservative, word-boundary-anchored matching for:
+- `Login failed` / `Logon failed` / `Sign-in failed`
+- `Failed login` / `Failed login attempt` / `Failed sign-in`
+- `Authentication failed` / `Auth failed` / `Authentication failure` / `Failed authentication`
+- `Invalid password` / `Incorrect password` / `Wrong password`
+- `Invalid credentials` / `Incorrect credentials` / `Bad credentials`
+
+Negated counters (e.g., `"0 failed login attempts"`, `"No authentication failures"`), counter resets, explicit login-success logs, non-error severities (`INFO`, `WARN`, `DEBUG`), and unrelated errors (HTTP 500s, database timeouts, asset load errors) are excluded.
+
+### Default Threshold & Internal Configuration
+- **Minimum Failed Attempts (`minFailures`)**: `5`
+- **Sliding Detection Window (`windowMinutes`)**: `5` minutes (`300,000 ms`, inclusive boundary)
+- **Grouping Key**: `service` (failures from separate services never combine)
+
+Thresholds can be configured programmatically via an options object (`detectRepeatedAuthFailures(records, { minFailures: 5, windowMinutes: 5 })`). No settings UI is required or exposed in Phase 1.
+
+### Timestamp & Window Behavior
+- Reuses pre-parsed UTC epoch timestamps (`timestampMs`) on normalized records and caches raw timestamp strings so identical timestamps are never parsed repeatedly.
+- Sorts events deterministically per service, supporting out-of-order inputs, identical timestamps, and explicit ISO-8601 timezone offsets without local-machine timezone assumptions.
+- Safely excludes records with invalid timestamps from sliding-window calculations.
+- Consolidates overlapping qualifying windows into a single burst candidate while preserving distinct, separated bursts as separate candidates.
+
+### Example Candidate Result
+All outputs are framed strictly as rule-based candidates requiring human review—never as confirmed brute-force attacks—and omit usernames, passwords, IPs, and raw private log text:
+
+```json
+{
+  "id": "auth-failure-burst-auth-service-1",
+  "type": "repeated-authentication-failures",
+  "ruleId": "AUTH_FAILURE_BURST",
+  "status": "candidate",
+  "service": "auth-service",
+  "eventCount": 5,
+  "peakWindowCount": 5,
+  "windowMinutes": 5,
+  "threshold": 5,
+  "startTimestamp": "2026-12-14T10:00:00.000Z",
+  "endTimestamp": "2026-12-14T10:02:00.000Z",
+  "startTimestampMs": 1797242400000,
+  "endTimestampMs": 1797242520000,
+  "durationSeconds": 120,
+  "summary": "Repeated authentication failures detected. Investigation recommended."
+}
+```
+
+### Phase 1 Limitations
+- Full `v0.2` is **not yet complete**: error signature clustering, configurable threshold UI controls, and the dedicated **Incidents** dashboard view remain scheduled for upcoming `v0.2` phases.
+- Grouping is scoped strictly to `service` (no IP or account extraction/attribution).
+
+---
+
+## Known Limitations (v0.1.0 / v0.2 Phase 1)
 
 1. **CSV Format Only**: JSON Lines (`.jsonl`) and unstructured plaintext/syslog ingestion are not supported in v0.1.0.
 2. **In-Memory Browser Limits**: Files larger than `10 MB` are rejected upfront, and parsing caps at `50,000` valid records to prevent browser tab freezes on the main thread.
-3. **Descriptive Signals Only**: The *Latest Signals* panel reports deterministic record counts (recent critical/error events, top error service, most frequent error text). Automated brute-force detection, anomaly scoring, and incident timelines are deferred to later releases.
-4. **Incidents & Reports Tabs**: Marked as *Coming Soon* in v0.1.0.
+3. **Limited Incident Detection**: The *Latest Signals* panel provides deterministic log statistics and rule-based repeated-authentication-failure candidates. Full incident classification, advanced anomaly detection, and incident timelines are deferred to future releases.
+4. **Incidents & Reports Tabs**: Marked as *Coming Soon* in v0.1.0 and v0.2 Phase 1.
 
 ---
 
 ## Future Enhancements
 
 See [ROADMAP.md](./ROADMAP.md) for planned milestones:
-- **v0.2**: Repeated failed-login detection, error signature grouping, and simple incident rules.
+- **v0.2** *(In Progress)*: Repeated failed-login detection *(Phase 1 foundation implemented)*, error signature grouping, and simple incident rules.
 - **v0.3**: Chronological incident timeline, IP-based grouping, and response-latency analysis.
 - **v0.4**: JSON Lines (`.jsonl`) import, sanitized incident report export, and advanced multi-facet filtering.
 - **v1.0**: Web Worker streaming parser, virtualized table rendering, expanded accessibility, and production hardening.

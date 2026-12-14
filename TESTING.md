@@ -1,4 +1,4 @@
-# LogLens v0.1.0 — Testing Guide
+# LogLens — Testing Guide (`v0.1.0` & `LogLens v0.2 — Phase 1: Detection Foundation`)
 
 LogLens employs a two-tier automated test strategy covering deterministic parsing/analytics logic (Vitest) and real Chromium browser workflows across desktop and mobile viewports (Playwright).
 
@@ -29,6 +29,22 @@ npm run test:watch
   8. **Search & Severity Filtering**: Tests case-insensitive search across message/service fields and combined severity filtering.
   9. **Deterministic Timestamp Sorting**: Confirms ascending/descending ordering, deterministic `rowNumber` tie-breaking for identical timestamps, and placement of invalid timestamps at the end.
   10. **Synthetic Demo & Formula Injection Guard**: Confirms reproducibility of the 2,360-record synthetic dataset and neutralization of `=`, `+`, `-`, `@` spreadsheet formula prefixes.
+
+- **`src/test/incidentDetection.test.js`** *(LogLens v0.2 — Phase 1: Detection Foundation — 14 tests)*
+  1. **Below-Threshold Suppression**: Confirms fewer than 5 authentication failures within 5 minutes produces no candidate.
+  2. **Threshold Detection**: Verifies 5 failures within 5 minutes emits an `AUTH_FAILURE_BURST` candidate with accurate `startTimestamp`, `endTimestamp`, `durationSeconds`, and non-accusatory summary text.
+  3. **Exact Window Boundaries**: Verifies inclusive `300,000 ms` (`5m 00.000s`) boundary matching and rejection at `300,001 ms` or wider intervals.
+  4. **Service Isolation**: Confirms failures across distinct services never combine into a false candidate.
+  5. **Login Success & Negation Filtering**: Ensures `INFO`/`WARN`/`DEBUG` logs, successful logins, and negated error summaries (`"0 failed login attempts"`, `"Cleared failed login counter"`) are ignored.
+  6. **Conservative Pattern Matching**: Verifies recognition of `Login failed`, `Failed login attempt`, `Authentication failed`, `Invalid password`, `Invalid credentials`, and `Failed sign-in` while ignoring unrelated HTTP 500, timeout, schema, and asset errors.
+  7. **Out-of-Order & Identical Timestamps**: Confirms shuffled inputs and identical timestamps produce deterministic results.
+  8. **Invalid Timestamp Exclusion**: Ensures malformed dates and calendar rollovers (`2026-02-31`) are excluded safely without breaking valid bursts.
+  9. **Overlapping Window Consolidation**: Verifies extended bursts consolidate into a single candidate rather than emitting duplicate overlapping candidates, while separated waves remain distinct.
+  10. **Empty & Malformed Inputs**: Confirms safe `[]` return on empty, `null`, or incomplete record objects.
+  11. **Configurable Thresholds**: Tests custom `{ minFailures, windowMinutes }` overrides and `RangeError` validation for non-positive parameters.
+  12. **Input Immutability**: Deep-freezes the input array and record objects (`Object.freeze`) to prove zero mutation.
+  13. **Timezone Offsets, Privacy Non-Extraction & Signal Integration**: Verifies mixed ISO offsets (`+05:30`, `-05:00`, `Z`), confirms zero passwords/emails/IPs appear in candidate output, and validates `deriveLatestSignals` candidate integration.
+  14. **50,000-Record Performance Benchmark**: Verifies linear sliding-window scalability on the maximum 50,000-record dataset well within interactive browser latency bounds.
 
 - **`src/test/App.test.jsx`**
   - Verifies initial empty state and synthetic demo dataset activation.

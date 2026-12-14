@@ -16,6 +16,7 @@ import {
   deriveLatestSignals,
   filterAndSortLogs,
 } from './utils/logAnalytics.js';
+import { detectRepeatedAuthFailures } from './utils/incidentDetection.js';
 import { generateSyntheticDemoLogs } from './data/demoLogs.js';
 import { AlertTriangle, CheckCircle2, Sparkles } from 'lucide-react';
 
@@ -63,7 +64,15 @@ export default function App() {
     [records, searchQuery, severityFilter, sortField, sortDirection]
   );
 
-  const latestSignals = useMemo(() => deriveLatestSignals(records), [records]);
+  const authFailureCandidates = useMemo(
+    () => detectRepeatedAuthFailures(records),
+    [records]
+  );
+
+  const latestSignals = useMemo(
+    () => deriveLatestSignals(records, { authFailureCandidates }),
+    [records, authFailureCandidates]
+  );
 
   const selectedEvent = useMemo(() => {
     if (!selectedRecordId) {

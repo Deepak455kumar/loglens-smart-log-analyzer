@@ -16,11 +16,11 @@
 
 ---
 
-## v0.2 — Pattern Grouping & Simple Incident Rules *(Planned)*
+## v0.2 — Pattern Grouping & Simple Incident Rules *(In Progress — LogLens v0.2 — Phase 1: Detection Foundation)*
 
-- Repeated failed-login threshold detection with configurable time-window rules.
-- Automated error message signature clustering (grouping dynamic IDs/UUIDs into canonical templates).
-- Simple rule-based incident candidates inside the **Incidents** tab with clear confidence indicators.
+- **[Completed — Phase 1: Detection Foundation]** Deterministic repeated authentication failure detection engine (`src/utils/incidentDetection.js`, rule `AUTH_FAILURE_BURST`: 5 failures within 5 minutes grouped by service, non-overlapping sliding-window consolidation, privacy-safe candidate schema, and minimal *Latest Signals* candidate integration).
+- **[Planned — Phase 2]** Automated error message signature clustering (grouping dynamic IDs/UUIDs into canonical templates).
+- **[Planned — Phase 3]** Dedicated rule-based incident candidates workspace inside the **Incidents** tab (full `v0.2` release remains in progress).
 
 ---
 
